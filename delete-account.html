@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delete your DAVID PUZZLR account</title>
+<style>
+  :root{--bg:#09080f;--card:#15141b;--line:#2a2833;--gold:#FFD400;--red:#ff4d6d;--muted:rgba(255,255,255,.62)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#fff;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:640px;margin:0 auto;padding:32px 18px 60px}
+  h1{font-size:1.7rem;letter-spacing:1px;margin:0 0 6px;color:var(--gold)}
+  h2{font-size:1.05rem;margin:26px 0 8px}
+  p,li{color:var(--muted)}
+  b{color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+  input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0f0e15;color:#fff;font-size:1rem}
+  button{margin-top:16px;padding:12px 22px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  #msg{margin-top:12px;min-height:22px}
+  .ok{color:#5ee08f}.err{color:#ff6b81}
+  a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Delete your account</h1>
+  <p>This page is for <b>DAVID PUZZLR</b> (Android app <b>com.mrx.davidai</b>) by <b>DAVID AI LABS</b>.</p>
+
+  <h2>Fastest way: inside the app</h2>
+  <ol>
+    <li>Open DAVID PUZZLR and tap <b>Puzzlr Online</b>.</li>
+    <li>On the <b>Arena</b> tab, scroll to <b>My account</b> and tap <b>Delete my account</b>.</li>
+    <li>Type <b>DELETE</b> and confirm. Your online account is deleted straight away. Tick the box to also delete your Puzzlr game account (code, coins, tiers and rewards).</li>
+  </ol>
+
+  <h2>Or ask for deletion here</h2>
+  <div class="card">
+    <p style="margin-top:0">Fill in what you know. We use it only to find and delete your account.</p>
+    <label for="code">Your Puzzlr account code (from the app or the share site)</label>
+    <input id="code" maxlength="40" placeholder="e.g. xolani-3682">
+    <label for="name">Your online name (if you played Puzzlr Online)</label>
+    <input id="name" maxlength="20" placeholder="YourName">
+    <label for="email">Email for confirmation (optional)</label>
+    <input id="email" type="email" maxlength="80" placeholder="you@example.com">
+    <button id="send">Request deletion</button>
+    <div id="msg"></div>
+  </div>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li><b>Online account:</b> online name, profile and photo, rating, titles, friends, friend requests, invites, inbox, messages to the founder and your posts in the feed.</li>
+    <li><b>Game account:</b> your account code, coins, XP, tiers, rewards, referral links and the device link used for "one account per device".</li>
+  </ul>
+  <h2>What may be kept</h2>
+  <ul>
+    <li>Chat messages you sent in public rooms or to other players may stay visible to those players, without a link to your account.</li>
+    <li>Reports about rule-breaking may be kept for up to 90 days to protect other players.</li>
+    <li>Advertising data is handled by Google AdMob under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a>. You can reset your advertising ID in your phone's settings.</li>
+  </ul>
+  <p>Requests made on this page are completed within <b>30 days</b>. See also our <a href="privacy.html">privacy policy</a>.</p>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey:"AIzaSyAyaejxKqzkwfB6BCu_7i0Z-InZrNEIK4s", authDomain:"david-online-2fe3e.firebaseapp.com",
+  databaseURL:"https://david-online-2fe3e-default-rtdb.firebaseio.com",
+  projectId:"david-online-2fe3e", storageBucket:"david-online-2fe3e.firebasestorage.app",
+  messagingSenderId:"114633099627", appId:"1:114633099627:web:ac687d722150d41671e42e"
+});
+const $ = id => document.getElementById(id);
+const msg = (t, c) => { $('msg').textContent = t; $('msg').className = c || ''; };
+
+$('send').onclick = async () => {
+  const code = $('code').value.trim(), name = $('name').value.trim(), email = $('email').value.trim();
+  if (!code && !name) { msg('Enter your account code or your online name.', 'err'); return; }
+  $('send').disabled = true; msg('Sending…');
+  try {
+    const cr = await signInAnonymously(getAuth(app));
+    await set(ref(getDatabase(app), 'deletion_requests/' + cr.user.uid), {
+      code: code.slice(0, 40), name: name.slice(0, 20), email: email.slice(0, 80), from: 'web', ts: Date.now()
+    });
+    msg('Request received. Your account will be deleted within 30 days.', 'ok');
+  } catch (e) {
+    console.warn(e);
+    msg('Could not send the request right now. Please try again later.', 'err');
+    $('send').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
